@@ -1,25 +1,19 @@
-# Default owners — applied to every change unless overridden below.
-*                                @claimiq/core
+# CODEOWNERS — both maintainers review every PR by default.
+# Docs: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Default: any change requires review from both maintainers
+*       @Guembri01 @wissalbenothmen
+
+# Architecture & infrastructure
+/docker-compose.yml       @Guembri01 @wissalbenothmen
+/.github/                 @Guembri01 @wissalbenothmen
 
 # Backend
-/backend/app/                    @claimiq/backend
-/backend/app/security/           @claimiq/security
-/backend/tests/                  @claimiq/backend
+/backend/                 @Guembri01 @wissalbenothmen
 
 # Frontend
-/frontend/                       @claimiq/frontend
-/frontend/src/components/ui/     @claimiq/design-system
+/frontend/                @Guembri01 @wissalbenothmen
 
-# Infra & DevOps
-/.github/                        @claimiq/devops
-/docker-compose.yml              @claimiq/devops
-/backend/Dockerfile              @claimiq/devops
-/frontend/Dockerfile             @claimiq/devops
-
-# Docs require a doc-team look as well as the area owner.
-/*.md                            @claimiq/docs
-/docs/                           @claimiq/docs
-
-# Security policy + governance — security team must approve.
-/SECURITY.md                     @claimiq/security
-/LICENSE                         @claimiq/legal
+# Documentation
+/README.md                @Guembri01 @wissalbenothmen
+/docs/                    @Guembri01 @wissalbenothmen
