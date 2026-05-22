@@ -18,7 +18,7 @@ RUN npm run build
 
 
 # ───── Runtime ─────
-FROM nginx:1.27-alpine AS runtime
+FROM nginx:1.31-alpine AS runtime
 
 # SPA-friendly nginx config: route every unknown path to /index.html so
 # React Router can handle it client-side.
