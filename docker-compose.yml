@@ -1,0 +1,79 @@
+# ─────────────────────────────────────────────
+# ClaimIQ AI — local dev stack
+#
+#   docker compose up --build
+#
+# Spins Postgres + Redis + the API + the web SPA.
+# The frontend talks to the API through nginx on :5013.
+# ─────────────────────────────────────────────
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: claimiq
+      POSTGRES_PASSWORD: claimiq
+      POSTGRES_DB: claimiq
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U claimiq"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      # Wire to the compose-internal services. Override per env.
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in your .env}
+      DATABASE_URL: postgresql+asyncpg://claimiq:claimiq@db:5432/claimiq
+      REDIS_URL: redis://redis:6379/0
+      ALLOWED_ORIGINS: http://localhost:5013,http://localhost:3000
+      MOCK_WHISPER: "true"
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      DEEPINFRA_API_KEY: ${DEEPINFRA_API_KEY:-}
+      AZURE_DI_ENDPOINT: ${AZURE_DI_ENDPOINT:-}
+      AZURE_DI_KEY: ${AZURE_DI_KEY:-}
+    ports:
+      - "8013:8013"
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: http://localhost:8013/api/v1
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "5013:80"
+
+volumes:
+  postgres-data:
+  redis-data:

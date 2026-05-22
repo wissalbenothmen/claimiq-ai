@@ -1,0 +1,3 @@
+#!/usr/bin/env sh
+# Run formatters/linters on staged files only. Fast feedback.
+npx --no-install lint-staged
