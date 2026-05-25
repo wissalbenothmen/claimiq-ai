@@ -4,7 +4,7 @@
 # ships a minimal image without build toolchain.
 # ─────────────────────────────────────────────
 
-FROM python:3.11-slim AS builder
+FROM python:3.14-slim AS builder
 WORKDIR /build
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -21,7 +21,7 @@ RUN pip install --user -r requirements.txt gunicorn
 
 
 # ───── Runtime ─────
-FROM python:3.11-slim AS runtime
+FROM python:3.14-slim AS runtime
 WORKDIR /app
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
